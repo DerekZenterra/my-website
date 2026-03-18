@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zenterra Developments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #ffffff;
+    --off-white: #f7f5f2;
+    --dark: #1a1a18;
+    --mid: #3a3a36;
+    --accent: #b89b6e;
+    --light-gray: #e8e5e0;
+    --nav-height: 80px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    background: var(--dark);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─────────────────────────────── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    height: var(--nav-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    mix-blend-mode: normal;
+  }
+
+  nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(20,20,18,0.85) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 22px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--white);
+    text-decoration: none;
+    z-index: 1;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+    z-index: 1;
+  }
+
+  .nav-links a {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    z-index: 200;
+    background: none;
+    border: none;
+    padding: 4px;
+  }
+
+  .hamburger span {
+    display: block;
+    width: 28px;
+    height: 1px;
+    background: white;
+    transition: all 0.3s;
+  }
+
+  /* ─── SLIDE PANEL (side menu) ─────────── */
+  .projects-panel {
+    position: fixed;
+    top: 0; left: 0;
+    width: 340px;
+    height: 100vh;
+    background: var(--dark);
+    border-right: 1px solid rgba(255,255,255,0.08);
+    z-index: 150;
+    transform: translateX(-100%);
+    transition: transform 0.5s cubic-bezier(0.77,0,0.175,1);
+    overflow-y: auto;
+    padding: 100px 0 40px;
+  }
+
+  .projects-panel.open { transform: translateX(0); }
+
+  .panel-close {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    opacity: 0.6;
+    line-height: 1;
+    transition: opacity 0.2s;
+  }
+
+  .panel-close:hover { opacity: 1; }
+
+  .panel-heading {
+    font-family: 'Barlow', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 0 40px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 8px;
+  }
+
+  .project-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 40px;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+
+  .project-item:hover { background: rgba(255,255,255,0.04); }
+
+  .project-thumb {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .project-thumb-placeholder {
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: rgba(255,255,255,0.3);
+    text-align: center;
+    font-family: 'Barlow', sans-serif;
+  }
+
+  .project-info {}
+
+  .project-status {
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .project-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--white);
+    line-height: 1.1;
+  }
+
+  .project-sub {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.4);
+    margin-top: 2px;
+  }
+
+  /* ─── HERO SLIDESHOW ──────────────────── */
+  .hero {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+
+  .slide.active { opacity: 1; }
+
+  .slide-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.05);
+    transition: transform 8s ease;
+  }
+
+  .slide.active .slide-bg { transform: scale(1); }
+
+  /* Gradient overlays */
+  .slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      rgba(20,20,18,0.75) 0%,
+      rgba(20,20,18,0.2) 60%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to top,
+      rgba(20,20,18,0.6) 0%,
+      transparent 50%
+    );
+  }
+
+  .slide-content {
+    position: absolute;
+    bottom: 120px;
+    left: 80px;
+    z-index: 10;
+    max-width: 560px;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 1s ease 0.4s;
+  }
+
+  .slide.active .slide-content {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .slide-tag {
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .slide-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+
+  .slide-desc {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .slide-cta {
+    display: inline-block;
+    padding: 14px 36px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .slide-cta:hover {
+    background: var(--accent);
+    color: var(--dark);
+  }
+
+  /* Slide indicators */
+  .slide-dots {
+    position: absolute;
+    bottom: 40px;
+    left: 80px;
+    display: flex;
+    gap: 10px;
+    z-index: 10;
+  }
+
+  .dot {
+    width: 24px;
+    height: 1px;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: background 0.3s, width 0.3s;
+  }
+
+  .dot.active {
+    width: 48px;
+    background: var(--accent);
+  }
+
+  /* Slide nav arrows */
+  .slide-arrows {
+    position: absolute;
+    bottom: 28px;
+    right: 60px;
+    display: flex;
+    gap: 16px;
+    z-index: 10;
+  }
+
+  .arrow-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 18px;
+  }
+
+  .arrow-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Projects nav button */
+  .projects-toggle {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%) rotate(90deg);
+    transform-origin: right center;
+    z-index: 90;
+    background: var(--accent);
+    color: var(--dark);
+    border: none;
+    padding: 10px 24px;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 500;
+    transition: background 0.3s;
+  }
+
+  .projects-toggle:hover { background: #cdb483; }
+
+  /* ─── ABOUT STRIP ─────────────────────── */
+  .about-strip {
+    background: var(--off-white);
+    color: var(--dark);
+    padding: 100px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .about-strip h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 300;
+    line-height: 1.15;
+  }
+
+  .about-strip h2 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .about-strip p {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--mid);
+    margin-bottom: 20px;
+  }
+
+  .about-strip a {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--dark);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent);
+    padding-bottom: 2px;
+  }
+
+  /* ─── STATS ───────────────────────────── */
+  .stats {
+    background: var(--dark);
+    padding: 80px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .stat-item {
+    padding: 48px 40px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .stat-item:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 64px;
+    font-weight: 300;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ─── PROJECTS GRID ───────────────────── */
+  .projects-section {
+    background: var(--off-white);
+    padding: 100px 80px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 60px;
+  }
+
+  .section-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    color: var(--dark);
+  }
+
+  .section-header a {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--mid);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent);
+    padding-bottom: 2px;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .project-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--dark);
+  }
+
+  .project-card-img {
+    width: 100%;
+    aspect-ratio: 4/5;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s ease;
+  }
+
+  .project-card:hover .project-card-img { transform: scale(1.05); }
+
+  .project-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(20,20,18,0.92) 0%, transparent 55%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 32px 28px;
+  }
+
+  .card-status {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 300;
+    color: white;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .card-type {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.45);
+  }
+
+  /* Placeholder image using CSS gradient */
+  .img-placeholder {
+    width: 100%;
+    aspect-ratio: 4/5;
+    display: block;
+  }
+
+  /* ─── CONTACT / FOOTER ────────────────── */
+  .contact-section {
+    background: var(--dark);
+    padding: 100px 80px 60px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 80px;
+  }
+
+  .contact-brand .logo { font-size: 26px; display: block; margin-bottom: 24px; }
+
+  .contact-brand p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.4);
+    max-width: 300px;
+    margin-bottom: 24px;
+  }
+
+  .contact-col h4 {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .contact-col p, .contact-col a {
+    font-size: 13px;
+    line-height: 1.9;
+    color: rgba(255,255,255,0.45);
+    display: block;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .contact-col a:hover { color: var(--accent); }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-bottom p {
+    font-size: 11px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.1em;
+  }
+
+  .footer-nav {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .footer-nav a {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-nav a:hover { color: var(--accent); }
+
+  /* ─── OVERLAY for panel ───────────────── */
+  .panel-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 140;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+
+  .panel-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ─── RESPONSIVE ──────────────────────── */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .slide-content { left: 40px; bottom: 100px; }
+    .slide-dots { left: 40px; }
+    .about-strip { grid-template-columns: 1fr; padding: 60px 40px; gap: 40px; }
+    .stats { grid-template-columns: 1fr; padding: 40px; gap: 0; }
+    .stat-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .projects-section { padding: 60px 40px; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .contact-grid { grid-template-columns: 1fr; gap: 40px; padding: 60px 40px; }
+    .contact-section { padding: 60px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">Zen<span>terra</span></a>
+  <ul class="nav-links">
+    <li><a href="past-projects.html">Projects</a></li>
+    <li><a href="about.html">About Us</a></li>
+    <li><a href="homeowner-care.html">Homeowner Care</a></li>
+    <li><a href="register.html">Contact</a></li>
+    <li><a href="register.html" style="color:var(--accent);">Register</a></li>
+  </ul>
+  <button class="hamburger" id="menuBtn" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- PROJECTS PANEL -->
+<div class="panel-overlay" id="panelOverlay"></div>
+<aside class="projects-panel" id="projectsPanel">
+  <button class="panel-close" id="panelClose">✕</button>
+  <p class="panel-heading">Current Projects</p>
+
+  <a class="project-item" href="project.html">
+    <img class="project-thumb" src="Clayton_View_01_Corner_Hero_fr_upd.jpg" alt="Bute">
+    <div class="project-info">
+      <div class="project-status">Coming Soon</div>
+      <div class="project-name">Bute at Clayton Crest</div>
+      <div class="project-sub">Studio, 1, 2 &amp; 3 Bedroom Condos · Surrey</div>
+    </div>
+  </a>
+
+  <a class="project-item" href="project.html">
+    <img class="project-thumb" src="Clayton_View_01_Corner_Hero_fr_tree_upd.jpg" alt="Atlin">
+    <div class="project-info">
+      <div class="project-status">Now Selling — Over 80% Sold</div>
+      <div class="project-name">Atlin at Clayton Crest</div>
+      <div class="project-sub">Studio, 1, 2 &amp; 3 Bedroom Condos · Surrey</div>
+    </div>
+  </a>
+
+  <a class="project-item" href="project.html">
+    <img class="project-thumb" src="Clayton_Kitchen_fr_upd.jpg" alt="Eden">
+    <div class="project-info">
+      <div class="project-status">Now Selling</div>
+      <div class="project-name">Eden</div>
+      <div class="project-sub">Studio, 1 &amp; 2 Bedroom Condos · Langley</div>
+    </div>
+  </a>
+
+  <a class="project-item" href="project.html">
+    <img class="project-thumb" src="Clayton_Living_fr.jpg" alt="Solana">
+    <div class="project-info">
+      <div class="project-status">Now Selling</div>
+      <div class="project-name">Solana</div>
+      <div class="project-sub">Studio, 1 &amp; 2 Bedroom Condos · Langley</div>
+    </div>
+  </a>
+
+  <a class="project-item" href="project.html">
+    <img class="project-thumb" src="Clayton_Bedroom_fr.jpg" alt="The Commons">
+    <div class="project-info">
+      <div class="project-status">Now Selling</div>
+      <div class="project-name">The Commons</div>
+      <div class="project-sub">1, 2 &amp; 3 Bedroom Condos · Langley</div>
+    </div>
+  </a>
+
+  <a class="project-item" href="latimer.html">
+    <img class="project-thumb" src="latimer12_EX_Lot1_View1_V2.jpg" alt="Latimer Walk" style="width:60px;height:60px;object-fit:cover">
+    <div class="project-info">
+      <div class="project-status">Final Homes Remain</div>
+      <div class="project-name">Latimer Walk</div>
+      <div class="project-sub">3 &amp; 4 Bedroom Townhomes · Langley</div>
+    </div>
+  </a>
+
+  <a class="project-item" href="project.html">
+    <img class="project-thumb" src="Clayton_View_02_Straight_fr_upd.jpg" alt="King + Crescent">
+    <div class="project-info">
+      <div class="project-status">Now Selling</div>
+      <div class="project-name">King + Crescent</div>
+      <div class="project-sub">1, 2 &amp; 3 Bedroom Condos · South Surrey</div>
+    </div>
+  </a>
+
+  <a class="project-item" href="#" style="margin-top:16px; border-top: 1px solid rgba(255,255,255,0.1);">
+    <div class="project-info" style="padding: 8px 0;">
+      <div class="project-status">View all →</div>
+      <div class="project-name" style="font-size:14px;">Past Projects</div>
+    </div>
+  </a>
+</aside>
+
+<!-- PROJECTS TAB -->
+<button class="projects-toggle" id="projectsToggle">Projects</button>
+
+<!-- HERO SLIDESHOW -->
+<section class="hero">
+  <!-- Slide 1: Atlin exterior corner hero with tree -->
+  <div class="slide active" data-index="0">
+    <img class="slide-bg" src="Clayton_View_01_Corner_Hero_fr_tree_upd.jpg" alt="Atlin at Clayton Crest exterior">
+    <div class="slide-content">
+      <div class="slide-tag">Now Selling — Over 80% Sold · West Clayton, Surrey</div>
+      <h1 class="slide-title">Atlin at<br>Clayton Crest</h1>
+      <p class="slide-desc">Studio, 1, 2 &amp; 3 Bedroom Condos<br>Act fast — limited homes remain</p>
+      <a href="project.html" class="slide-cta">Discover More</a>
+    </div>
+  </div>
+
+  <!-- Slide 2: Latimer Walk courtyard -->
+  <div class="slide" data-index="1">
+    <img class="slide-bg" src="latimer12_Courtyard1_fr__1_.jpg" alt="Latimer Walk courtyard">
+    <div class="slide-content">
+      <div class="slide-tag">Final Homes Remain — Langley, BC</div>
+      <h1 class="slide-title">Latimer<br>Walk</h1>
+      <p class="slide-desc">3 &amp; 4 Bedroom Townhomes<br>Spacious family living in a vibrant community</p>
+      <a href="latimer.html" class="slide-cta">View Homes</a>
+    </div>
+  </div>
+
+  <!-- Slide 3: Clayton ultrawide interior -->
+  <div class="slide" data-index="2">
+    <img class="slide-bg" src="Clayton_Ultrawide_fr_upd.jpg" alt="Clayton Crest interior living">
+    <div class="slide-content">
+      <div class="slide-tag">Coming Soon — West Clayton, Surrey</div>
+      <h1 class="slide-title">Bute at<br>Clayton Crest</h1>
+      <p class="slide-desc">Studio, 1, 2 &amp; 3 Bedroom Condos<br>Register now for priority updates</p>
+      <a href="register.html" class="slide-cta">Register Now</a>
+    </div>
+  </div>
+
+  <!-- Dots & Arrows -->
+  <div class="slide-dots">
+    <div class="dot active" data-dot="0"></div>
+    <div class="dot" data-dot="1"></div>
+    <div class="dot" data-dot="2"></div>
+  </div>
+
+  <div class="slide-arrows">
+    <button class="arrow-btn" id="prevBtn">&#8592;</button>
+    <button class="arrow-btn" id="nextBtn">&#8594;</button>
+  </div>
+</section>
+
+<!-- ABOUT STRIP -->
+<section class="about-strip" id="about">
+  <div>
+    <h2>We build<br><em>beyond</em><br>expectations</h2>
+  </div>
+  <div>
+    <p>Zenterra Developments is a BC-based developer committed to creating homes of enduring quality. We bring thoughtful design, superior craftsmanship, and a genuine care for community to every project we undertake.</p>
+    <p>From concept to completion, our team works with leading architects, designers, and trades to deliver homes that stand the test of time — and the lives lived inside them.</p>
+    <a href="#about">Learn About Us →</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="stat-item">
+    <div class="stat-num">28+</div>
+    <div class="stat-label">Years of Excellence</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">4,200</div>
+    <div class="stat-label">Homes Delivered</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">12</div>
+    <div class="stat-label">Active Communities</div>
+  </div>
+</section>
+
+<!-- PROJECTS GRID -->
+<section class="projects-section" id="projects">
+  <div class="section-header">
+    <h2>Current Projects</h2>
+    <a href="#">View All Projects</a>
+  </div>
+  <div class="projects-grid">
+
+    <a class="project-card" href="project.html" style="display:block;text-decoration:none">
+      <img class="img-placeholder" src="Clayton_View_01_Corner_Hero_fr_upd.jpg" alt="Bute at Clayton Crest" style="width:100%;height:100%;object-fit:cover;display:block">
+      <div class="project-card-overlay">
+        <div class="card-status">Coming Soon</div>
+        <div class="card-name">Bute at Clayton Crest</div>
+        <div class="card-type">Studio, 1, 2 &amp; 3 Bedroom Condos · Surrey</div>
+      </div>
+    </a>
+
+    <a class="project-card" href="project.html" style="display:block;text-decoration:none">
+      <img class="img-placeholder" src="Clayton_View_01_Corner_Hero_fr_tree_upd.jpg" alt="Atlin at Clayton Crest" style="width:100%;height:100%;object-fit:cover;display:block">
+      <div class="project-card-overlay">
+        <div class="card-status">Now Selling — Over 80% Sold</div>
+        <div class="card-name">Atlin at Clayton Crest</div>
+        <div class="card-type">Studio, 1, 2 &amp; 3 Bedroom Condos · Surrey</div>
+      </div>
+    </a>
+
+    <a class="project-card" href="latimer.html" style="display:block;text-decoration:none"> style="width:100%;height:100%;object-fit:cover;display:block">
+      <div class="project-card-overlay">
+        <div class="card-status">Now Selling</div>
+        <div class="card-name">Latimer Walk</div>
+        <div class="card-type">3 &amp; 4 Bedroom Townhomes · Langley</div>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- INTERIOR PHOTO STRIP -->
+<section style="display:grid;grid-template-columns:repeat(4,1fr);height:320px;gap:3px;background:var(--dark)">
+  <div style="overflow:hidden"><img src="Clayton_Kitchen_Dark_fr_upd.jpg" alt="Kitchen" style="width:100%;height:100%;object-fit:cover;transition:transform .6s ease" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"></div>
+  <div style="overflow:hidden"><img src="Clayton_Living_fr.jpg" alt="Living Room" style="width:100%;height:100%;object-fit:cover;transition:transform .6s ease" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"></div>
+  <div style="overflow:hidden"><img src="Clayton_Bedroom_fr.jpg" alt="Bedroom" style="width:100%;height:100%;object-fit:cover;transition:transform .6s ease" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"></div>
+  <div style="overflow:hidden"><img src="Clayton_CoWorking_fr_people.jpg" alt="Co-working Lounge" style="width:100%;height:100%;object-fit:cover;transition:transform .6s ease" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"></div>
+</section>
+
+<!-- CONTACT / FOOTER -->
+<footer class="contact-section" id="contact">
+  <div class="contact-grid">
+    <div class="contact-brand">
+      <a href="#" class="logo">Zen<span>terra</span></a>
+      <p>Building communities with purpose and pride across Metro Vancouver and the Fraser Valley. Quality homes designed for the way you live.</p>
+      <a href="https://www.linkedin.com/company/zenterra-developments-ltd" style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);text-decoration:none;">LinkedIn</a>
+    </div>
+
+    <div class="contact-col">
+      <h4>Head Office</h4>
+      <p>#216 – 2630 Croydon Drive</p>
+      <p>Surrey, BC, V3Z 6T3</p>
+      <a href="tel:7789452050">(778) 945-2050</a>
+    </div>
+
+    <div class="contact-col">
+      <h4>Quick Links</h4>
+      <a href="#projects">Projects</a>
+      <a href="#about">About Us</a>
+      <a href="#homeowner">Homeowner Care</a>
+      <a href="#">Register</a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2026 Zenterra Developments. All rights reserved.</p>
+    <ul class="footer-nav">
+      <li><a href="#">Privacy Policy</a></li>
+      <li><a href="#">Terms of Use</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  // ── Slideshow ──────────────────────────
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.querySelectorAll('.dot');
+  let current = 0;
+  let timer;
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+  }
+
+  function startTimer() {
+    clearInterval(timer);
+    timer = setInterval(() => goTo(current + 1), 6000);
+  }
+
+  document.getElementById('nextBtn').addEventListener('click', () => { goTo(current + 1); startTimer(); });
+  document.getElementById('prevBtn').addEventListener('click', () => { goTo(current - 1); startTimer(); });
+  dots.forEach(d => d.addEventListener('click', () => { goTo(+d.dataset.dot); startTimer(); }));
+  startTimer();
+
+  // ── Side Panel ─────────────────────────
+  const panel = document.getElementById('projectsPanel');
+  const overlay = document.getElementById('panelOverlay');
+  const toggleBtn = document.getElementById('projectsToggle');
+  const closeBtn = document.getElementById('panelClose');
+  const menuBtn = document.getElementById('menuBtn');
+
+  function openPanel() {
+    panel.classList.add('open');
+    overlay.classList.add('active');
+  }
+
+  function closePanel() {
+    panel.classList.remove('open');
+    overlay.classList.remove('active');
+  }
+
+  toggleBtn.addEventListener('click', openPanel);
+  menuBtn.addEventListener('click', openPanel);
+  closeBtn.addEventListener('click', closePanel);
+  overlay.addEventListener('click', closePanel);
+</script>
+</body>
+</html>
